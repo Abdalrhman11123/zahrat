@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة تحكم الطلبة</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <main class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🏫</span>
+        <div>
+          <strong>لوحة المسؤول</strong>
+          <small>إدارة بيانات الطلبة</small>
+        </div>
+      </div>
+
+      <nav>
+        <a class="active" href="dashboard.html">الطلبة</a>
+        <a href="index.html">إضافة طالب</a>
+        <a href="#adminSettings">بيانات المسؤول</a>
+      </nav>
+
+      <button id="logoutBtn" class="outline-btn">تسجيل الخروج</button>
+    </aside>
+
+    <section class="dashboard-main">
+      <header class="dashboard-header">
+        <div>
+          <h1>بيانات الطلبة</h1>
+          <p>عرض وتعديل وحذف معلومات الطلبة.</p>
+        </div>
+        <button id="refreshBtn" class="primary-btn small">تحديث البيانات</button>
+      </header>
+
+      <div id="messageBox" class="message hidden"></div>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span>إجمالي الطلبة</span>
+          <strong id="studentsCount">0</strong>
+        </div>
+      </section>
+
+
+      <section id="adminSettings" class="table-card admin-settings-card">
+        <div class="table-actions admin-settings-head">
+          <h2>بيانات المسؤول</h2>
+          <span id="currentAdminLabel" class="admin-current">المستخدم الحالي: -</span>
+        </div>
+
+        <form id="adminSettingsForm" class="form settings-form">
+          <div class="form-grid">
+            <div>
+              <label for="newUsername">اسم المستخدم الجديد</label>
+              <input id="newUsername" type="text" autocomplete="username" required />
+            </div>
+            <div>
+              <label for="newPassword">كلمة المرور الجديدة</label>
+              <input id="newPassword" type="password" autocomplete="new-password" required />
+            </div>
+            <div>
+              <label for="confirmPassword">تأكيد كلمة المرور</label>
+              <input id="confirmPassword" type="password" autocomplete="new-password" required />
+            </div>
+          </div>
+          <button id="saveAdminBtn" type="submit" class="primary-btn small">حفظ بيانات المسؤول</button>
+        </form>
+      </section>
+
+      <section class="table-card">
+        <div class="table-actions">
+          <h2>قائمة الطلبة</h2>
+          <input id="searchInput" type="search" placeholder="بحث باسم الطالب أو السنة أو رقم ولي الأمر..." />
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>اسم الطالب</th>
+                <th>السنة الدراسية</th>
+                <th>رقم ولي الأمر</th>
+                <th>تاريخ الإضافة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody">
+              <tr>
+                <td colspan="5" class="empty-cell">جاري تحميل البيانات...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="editDialog" class="dialog">
+    <form id="editForm" method="dialog" class="form dialog-form">
+      <h2>تعديل بيانات الطالب</h2>
+
+      <input id="editId" type="hidden" />
+
+      <label for="editStudentName">اسم الطالب</label>
+      <input id="editStudentName" type="text" required />
+
+      <label for="editStudyYear">السنة الدراسية</label>
+      <select id="editStudyYear" required>
+        <option value="">اختر السنة الدراسية</option>
+        <option value="الأولى">الأولى</option>
+        <option value="الثانية">الثانية</option>
+        <option value="الثالثة">الثالثة</option>
+        <option value="الرابعة">الرابعة</option>
+        <option value="الخامسة">الخامسة</option>
+        <option value="السادسة">السادسة</option>
+        <option value="السابعة">السابعة</option>
+        <option value="الثامنة">الثامنة</option>
+        <option value="التاسعة">التاسعة</option>
+        <option value="الأول الثانوي">الأول الثانوي</option>
+        <option value="الثاني الثانوي">الثاني الثانوي</option>
+        <option value="الثالث الثانوي">الثالث الثانوي</option>
+      </select>
+
+      <label for="editParentPhone">رقم ولي الأمر</label>
+      <input id="editParentPhone" type="tel" required />
+
+      <div class="dialog-actions">
+        <button type="button" id="cancelEditBtn" class="outline-btn">إلغاء</button>
+        <button type="submit" class="primary-btn">حفظ التعديل</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>
