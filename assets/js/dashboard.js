@@ -2,6 +2,8 @@ const messageBox = document.getElementById("messageBox");
 const tableBody = document.getElementById("studentsTableBody");
 const studentsCount = document.getElementById("studentsCount");
 const searchInput = document.getElementById("searchInput");
+const studyYearFilter = document.getElementById("studyYearFilter");
+const selectedYearLabel = document.getElementById("selectedYearLabel");
 const refreshBtn = document.getElementById("refreshBtn");
 const logoutBtn = document.getElementById("logoutBtn");
 const editDialog = document.getElementById("editDialog");
@@ -13,6 +15,9 @@ const newUsernameInput = document.getElementById("newUsername");
 const newPasswordInput = document.getElementById("newPassword");
 const confirmPasswordInput = document.getElementById("confirmPassword");
 const saveAdminBtn = document.getElementById("saveAdminBtn");
+const adminSettingsToggle = document.getElementById("adminSettingsToggle");
+const adminSettingsBody = document.getElementById("adminSettingsBody");
+const adminSettingsArrow = document.getElementById("adminSettingsArrow");
 
 let students = [];
 
@@ -101,41 +106,81 @@ function renderTable(list) {
   studentsCount.textContent = String(list.length);
 
   if (!list.length) {
-    tableBody.innerHTML = `<tr><td colspan="5" class="empty-cell">لا توجد بيانات طلبة حاليًا.</td></tr>`;
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty-cell">لا توجد بيانات طلبة حاليًا.</td>
+      </tr>
+    `;
     return;
   }
 
-  tableBody.innerHTML = list.map((student) => `
-    <tr>
-      <td data-label="اسم الطالب">${escapeHtml(student.student_name)}</td>
-      <td data-label="السنة الدراسية">${escapeHtml(student.study_year)}</td>
-      <td data-label="رقم ولي الأمر">${escapeHtml(student.parent_phone)}</td>
-      <td data-label="تاريخ الإضافة">${formatDate(student.created_at)}</td>
-      <td data-label="الإجراءات">
-        <div class="row-actions">
-          <button class="outline-btn" onclick="openEdit('${student.id}')">تعديل</button>
-          <button class="danger-btn" onclick="deleteStudent('${student.id}')">حذف</button>
-        </div>
-      </td>
-    </tr>
-  `).join("");
+  tableBody.innerHTML = list.map((student) => {
+    const studentId = String(student.id);
+
+    return `
+      <tr class="student-name-row">
+        <td colspan="5">
+          <button class="student-name-btn" onclick="toggleStudentDetails('${studentId}')">
+            ${escapeHtml(student.student_name)}
+            <span class="student-click-hint">اضغط لعرض التفاصيل</span>
+          </button>
+        </td>
+      </tr>
+
+      <tr id="student-details-${studentId}" class="student-details-row hidden-row">
+        <td data-label="اسم الطالب">${escapeHtml(student.student_name)}</td>
+        <td data-label="السنة الدراسية">${escapeHtml(student.study_year)}</td>
+        <td data-label="رقم ولي الأمر">${escapeHtml(student.parent_phone)}</td>
+        <td data-label="تاريخ الإضافة">${formatDate(student.created_at)}</td>
+        <td data-label="الإجراءات">
+          <div class="row-actions">
+            <button class="outline-btn" onclick="openEdit('${studentId}')">تعديل</button>
+            <button class="danger-btn" onclick="deleteStudent('${studentId}')">حذف</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
+window.toggleStudentDetails = function (id) {
+  const detailsRow = document.getElementById(`student-details-${id}`);
 
-function applySearch() {
-  const term = searchInput.value.trim().toLowerCase();
+  if (!detailsRow) return;
 
-  if (!term) {
-    renderTable(students);
-    return;
-  }
+  detailsRow.classList.toggle("hidden-row");
+};
+function renderStudents() {
+  const term = (searchInput?.value || "").trim().toLowerCase();
+  const selectedYear = studyYearFilter?.value || "";
 
-  const filtered = students.filter((student) => {
-    return [
-      student.student_name,
-      student.study_year,
-      student.parent_phone
-    ].some((value) => String(value ?? "").toLowerCase().includes(term));
+  let filtered = students.filter((student) => {
+    const studentName = String(student.student_name || "").toLowerCase();
+    const studyYear = String(student.study_year || "");
+    const parentPhone = String(student.parent_phone || "");
+
+    const matchesSearch =
+      studentName.includes(term) ||
+      parentPhone.includes(term);
+
+    const matchesYear =
+      selectedYear === "" || studyYear === selectedYear;
+
+    return matchesSearch && matchesYear;
   });
+
+  filtered.sort((a, b) => {
+    return String(a.student_name || "").localeCompare(
+      String(b.student_name || ""),
+      "ar",
+      { sensitivity: "base" }
+    );
+  });
+
+  if (selectedYearLabel) {
+    selectedYearLabel.textContent = selectedYear
+      ? `طلبة السنة الدراسية: ${selectedYear} — العدد: ${filtered.length}`
+      : `كل السنوات الدراسية — العدد: ${filtered.length}`;
+  }
 
   renderTable(filtered);
 }
@@ -156,7 +201,7 @@ async function loadStudents() {
   }
 
   students = data || [];
-  applySearch();
+  renderStudents();
 }
 
 window.openEdit = function (id) {
@@ -285,7 +330,21 @@ adminSettingsForm.addEventListener("submit", async (event) => {
 
 cancelEditBtn.addEventListener("click", () => editDialog.close());
 refreshBtn.addEventListener("click", loadStudents);
-searchInput.addEventListener("input", applySearch);
+
+searchInput?.addEventListener("input", renderStudents);
+studyYearFilter?.addEventListener("change", renderStudents);
+
+adminSettingsToggle?.addEventListener("click", () => {
+  adminSettingsBody.classList.toggle("hidden-panel");
+
+  const isOpen = !adminSettingsBody.classList.contains("hidden-panel");
+
+  adminSettingsToggle.classList.toggle("is-open", isOpen);
+
+  if (adminSettingsArrow) {
+    adminSettingsArrow.textContent = isOpen ? "⌃" : "⌄";
+  }
+});
 
 logoutBtn.addEventListener("click", () => {
   clearAdminSession();

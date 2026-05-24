@@ -6,6 +6,7 @@
   <title>لوحة تحكم الطلبة</title>
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
+
 <body>
   <main class="dashboard-layout">
     <aside class="sidebar">
@@ -32,6 +33,7 @@
           <h1>بيانات الطلبة</h1>
           <p>عرض وتعديل وحذف معلومات الطلبة.</p>
         </div>
+
         <button id="refreshBtn" class="primary-btn small">تحديث البيانات</button>
       </header>
 
@@ -44,36 +46,83 @@
         </div>
       </section>
 
-
-      <section id="adminSettings" class="table-card admin-settings-card">
-        <div class="table-actions admin-settings-head">
-          <h2>بيانات المسؤول</h2>
-          <span id="currentAdminLabel" class="admin-current">المستخدم الحالي: -</span>
-        </div>
-
-        <form id="adminSettingsForm" class="form settings-form">
-          <div class="form-grid">
+      <section id="adminSettings" class="admin-settings-box">
+        <button id="adminSettingsToggle" type="button" class="admin-settings-toggle">
+          <div class="admin-settings-title">
+            <span class="admin-settings-icon">⚙️</span>
             <div>
-              <label for="newUsername">اسم المستخدم الجديد</label>
-              <input id="newUsername" type="text" autocomplete="username" required />
-            </div>
-            <div>
-              <label for="newPassword">كلمة المرور الجديدة</label>
-              <input id="newPassword" type="password" autocomplete="new-password" required />
-            </div>
-            <div>
-              <label for="confirmPassword">تأكيد كلمة المرور</label>
-              <input id="confirmPassword" type="password" autocomplete="new-password" required />
+              <h2>بيانات المسؤول</h2>
+              <span id="currentAdminLabel" class="admin-current">المستخدم الحالي: -</span>
             </div>
           </div>
-          <button id="saveAdminBtn" type="submit" class="primary-btn small">حفظ بيانات المسؤول</button>
-        </form>
+
+          <span id="adminSettingsArrow" class="admin-settings-arrow">⌄</span>
+        </button>
+
+        <div id="adminSettingsBody" class="admin-settings-body hidden-panel">
+          <form id="adminSettingsForm" class="form settings-form">
+            <div class="form-grid">
+              <div>
+                <label for="newUsername">اسم المستخدم الجديد</label>
+                <input id="newUsername" type="text" autocomplete="username" required />
+              </div>
+
+              <div>
+                <label for="newPassword">كلمة المرور الجديدة</label>
+                <input id="newPassword" type="password" autocomplete="new-password" required />
+              </div>
+
+              <div>
+                <label for="confirmPassword">تأكيد كلمة المرور</label>
+                <input id="confirmPassword" type="password" autocomplete="new-password" required />
+              </div>
+            </div>
+
+            <button id="saveAdminBtn" type="submit" class="primary-btn small">
+              حفظ بيانات المسؤول
+            </button>
+          </form>
+        </div>
       </section>
 
       <section class="table-card">
-        <div class="table-actions">
-          <h2>قائمة الطلبة</h2>
-          <input id="searchInput" type="search" placeholder="بحث باسم الطالب أو السنة أو رقم ولي الأمر..." />
+        <div class="table-actions students-filter-head">
+          <div class="students-title-box">
+            <h2>قائمة الطلبة</h2>
+            <p id="selectedYearLabel" class="filter-result-text">
+              اختر السنة الدراسية لعرض الطلبة المسجلين فيها
+            </p>
+          </div>
+
+          <div class="students-filters">
+            <div class="select-box">
+              <span class="filter-icon">🎓</span>
+
+              <select id="studyYearFilter" class="filter-select">
+                <option value="">كل السنوات الدراسية</option>
+                <option value="روضه">روضه</option>
+                <option value="تمهيدي">التمهيدي</option>
+                <option value="الأولى">الأولى</option>
+                <option value="الثانية">الثانية</option>
+                <option value="الثالثة">الثالثة</option>
+                <option value="الرابعة">الرابعة</option>
+                <option value="الخامسة">الخامسة</option>
+                <option value="السادسة">السادسة</option>
+                <option value="السابعة">السابعة</option>
+                <option value="الثامنة">الثامنة</option>
+                <option value="التاسعة">التاسعة</option>
+                <option value="الأول الثانوي">الأول الثانوي</option>
+                <option value="الثاني الثانوي">الثاني الثانوي</option>
+                <option value="الثالث الثانوي">الثالث الثانوي</option>
+              </select>
+            </div>
+
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="بحث باسم الطالب أو رقم ولي الأمر..."
+            />
+          </div>
         </div>
 
         <div class="table-wrapper">
@@ -87,6 +136,7 @@
                 <th>الإجراءات</th>
               </tr>
             </thead>
+
             <tbody id="studentsTableBody">
               <tr>
                 <td colspan="5" class="empty-cell">جاري تحميل البيانات...</td>
@@ -110,6 +160,8 @@
       <label for="editStudyYear">السنة الدراسية</label>
       <select id="editStudyYear" required>
         <option value="">اختر السنة الدراسية</option>
+        <option value="روضه">روضه</option>
+        <option value="تمهيدي">التمهيدي</option>
         <option value="الأولى">الأولى</option>
         <option value="الثانية">الثانية</option>
         <option value="الثالثة">الثالثة</option>
